@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Tracking</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+<button class="back-btn" onclick="goHome()">←</button>
+
+<div class="container">
+  <h2>🚑 Booking Confirmed</h2>
+
+  <div class="card">
+    <b>Booking ID:</b> <span id="bookingId"></span><br>
+    <b>Hospital:</b> <span id="hospital"></span><br>
+    <b>Distance:</b> <span id="distance"></span> km
+  </div>
+
+  <div class="card">
+    <b>🚑 Driver Details</b><br><br>
+    👨‍✈️ Name: <span id="driverName"></span><br>
+    📞 Phone: <span id="driverPhone"></span>
+  </div>
+
+  <button class="btn" onclick="trackDriver()">📍 Track Ambulance</button>
+
+  <br><br>
+
+  <a href="index.html" class="btn">Book Another Emergency</a>
+</div>
+
+<script>
+// LOAD DATA
+document.getElementById("bookingId").innerText =
+  localStorage.getItem("bookingId");
+
+document.getElementById("hospital").innerText =
+  localStorage.getItem("hospitalName");
+
+document.getElementById("distance").innerText =
+  localStorage.getItem("distance");
+
+document.getElementById("driverName").innerText =
+  localStorage.getItem("driverName") || "Not assigned";
+
+document.getElementById("driverPhone").innerText =
+  localStorage.getItem("driverPhone") || "-";
+
+// TRACK DRIVER
+function trackDriver() {
+  const lat = localStorage.getItem("driverLat");
+  const lng = localStorage.getItem("driverLng");
+
+  if (lat && lng) {
+    window.open(`https://www.google.com/maps?q=${lat},${lng}`);
+  } else {
+    alert("Driver location not available");
+  }
+}
+
+// BACK BUTTON
+function goHome() {
+  window.location.href = "index.html";
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Driver Verification</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+        }
+        
+        .logout-btn {
+            background: rgba(255,255,255,0.2);
+            border: 2px solid white;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+        
+        .logout-btn:hover {
+            background: white;
+            color: #667eea;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .stat-card h3 {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 10px;
+        }
+        
+        .stat-card .value {
+            font-size: 32px;
+            font-weight: bold;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #ddd;
+        }
+        
+        .tab-btn {
+            padding: 15px 25px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            color: #666;
+            border-bottom: 3px solid transparent;
+            transition: 0.3s;
+        }
+        
+        .tab-btn.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .drivers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+        }
+        
+        .driver-card {
+            border: 2px solid #ddd;
+            border-radius: 12px;
+            padding: 20px;
+            background: #f9f9f9;
+            transition: all 0.3s;
+        }
+        
+        .driver-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.15);
+        }
+        
+        .driver-card.pending {
+            border-color: #ffb300;
+            background: #fffbf0;
+        }
+        
+        .driver-card.approved {
+            border-color: #4caf50;
+            background: #f1f8f4;
+        }
+        
+        .driver-card.rejected {
+            border-color: #e53935;
+            background: #fdf1f1;
+        }
+        
+        .driver-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 15px;
+        }
+        
+        .driver-name {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        
+        .status-badge.pending {
+            background: #ffb300;
+            color: white;
+        }
+        
+        .status-badge.approved {
+            background: #4caf50;
+            color: white;
+        }
+        
+        .status-badge.rejected {
+            background: #e53935;
+            color: white;
+        }
+        
+        .driver-info {
+            margin-bottom: 15px;
+        }
+        
+        .driver-info p {
+            margin: 5px 0;
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .driver-info strong {
+            color: #333;
+        }
+        
+        .documents {
+            margin-bottom: 15px;
+            padding: 12px;
+            background: white;
+            border-radius: 8px;
+        }
+        
+        .documents h4 {
+            margin-bottom: 10px;
+            color: #333;
+            font-size: 14px;
+        }
+        
+        .document-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+        
+        .doc-type {
+            font-weight: 600;
+            color: #667eea;
+        }
+        
+        .doc-view {
+            background: #667eea;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .doc-view:hover {
+            background: #764ba2;
+        }
+        
+        .action-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        
+        .btn {
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+            transition: 0.3s;
+            text-align: center;
+        }
+        
+        .btn-approve {
+            background: #4caf50;
+            color: white;
+        }
+        
+        .btn-approve:hover {
+            background: #45a049;
+        }
+        
+        .btn-reject {
+            background: #e53935;
+            color: white;
+        }
+        
+        .btn-reject:hover {
+            background: #d32f2f;
+        }
+        
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        .history-table th {
+            background: #667eea;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+        
+        .history-table td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .history-table tr:hover {
+            background: #f5f5f5;
+        }
+        
+        .action-badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .action-badge.approved {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .action-badge.rejected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+        }
+        
+        .modal-content h2 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+        
+        .modal-content textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 100px;
+        }
+        
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .modal-buttons button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        
+        .empty-state h3 {
+            margin-bottom: 10px;
+            color: #333;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #667eea;
+            font-size: 18px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <div>
+            <h1>🚑 Admin Dashboard</h1>
+            <p style="opacity: 0.9; margin-top: 5px;">Driver Registration Verification System</p>
+        </div>
+        <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+    
+    <div class="content">
+        <!-- Login Form -->
+        <div id="loginSection">
+            <div style="max-width: 400px; margin: 50px auto; background: #f9f9f9; padding: 30px; border-radius: 12px; box-shadow: 0 5px 15px rgba(0,0,0,0.1);">
+                <h2 style="margin-bottom: 20px; text-align: center; color: #333;">Admin Login</h2>
+                <input type="text" id="username" placeholder="Username" style="width: 100%; padding: 12px; margin-bottom: 15px; border: 1px solid #ddd; border-radius: 8px; font-size: 16px;">
+                <input type="password" id="password" placeholder="Password" style="width: 100%; padding: 12px; margin-bottom: 20px; border: 1px solid #ddd; border-radius: 8px; font-size: 16px;">
+                <button onclick="adminLogin()" style="width: 100%; padding: 12px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 16px;">Login</button>
+            </div>
+        </div>
+        
+        <!-- Dashboard -->
+        <div id="dashboardSection" style="display: none;">
+            <!-- Stats -->
+            <div class="stats">
+                <div class="stat-card">
+                    <h3>Total Drivers</h3>
+                    <div class="value" id="totalDrivers">0</div>
+                </div>
+                <div class="stat-card" style="background: linear-gradient(135deg, #4caf50 0%, #388e3c 100%);">
+                    <h3>Approved</h3>
+                    <div class="value" id="approvedDrivers">0</div>
+                </div>
+                <div class="stat-card" style="background: linear-gradient(135deg, #ffb300 0%, #ff8f00 100%);">
+                    <h3>Pending</h3>
+                    <div class="value" id="pendingDrivers">0</div>
+                </div>
+            </div>
+            
+            <!-- Tabs -->
+            <div class="tabs">
+                <button class="tab-btn active" onclick="switchTab('pending')">⏳ Pending Approval</button>
+                <button class="tab-btn" onclick="switchTab('history')">📋 Approval History</button>
+            </div>
+            
+            <!-- Pending Drivers Tab -->
+            <div id="pending" class="tab-content active">
+                <div id="pendingDriversList" class="drivers-grid"></div>
+            </div>
+            
+            <!-- History Tab -->
+            <div id="history" class="tab-content">
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th>Driver Name</th>
+                            <th>Phone</th>
+                            <th>Action</th>
+                            <th>Admin</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyTableBody">
+                        <tr><td colspan="5" style="text-align: center; padding: 40px;">Loading...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Rejection Modal -->
+<div id="rejectionModal" class="modal">
+    <div class="modal-content">
+        <h2>Reject Driver Registration?</h2>
+        <p style="color: #666; margin-bottom: 20px;">Please provide a reason for rejection:</p>
+        <textarea id="rejectionReason" placeholder="e.g., Invalid documents, Incomplete registration..."></textarea>
+        <div class="modal-buttons">
+            <button onclick="closeRejectionModal()" style="background: #ddd; color: #333;">Cancel</button>
+            <button onclick="confirmReject()" style="background: #e53935; color: white;">Reject</button>
+        </div>
+    </div>
+</div>
+
+<!-- Document Viewer Modal -->
+<div id="documentModal" class="modal">
+    <div class="modal-content" style="max-width: 700px;">
+        <h2 id="documentTitle">Document</h2>
+        <img id="documentImage" src="" style="width: 100%; max-height: 70vh; object-fit: contain; margin-bottom: 20px;">
+        <button onclick="closeDocumentModal()" style="width: 100%; padding: 12px; background: #667eea; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold;">Close</button>
+    </div>
+</div>
+
+<script>
+    const BASE_URL = window.location.origin;
+    let adminId = null;
+    let currentRejectDriver = null;
+    
+    // Load stats on page load
+    window.onload = () => {
+        const savedAdmin = localStorage.getItem('admin');
+        if (savedAdmin) {
+            adminId = JSON.parse(savedAdmin).admin_id;
+            showDashboard();
+            loadStats();
+            loadPendingDrivers();
+            loadApprovalHistory();
+        }
+    };
+    
+    async function adminLogin() {
+        const username = document.getElementById('username').value;
+        const password = document.getElementById('password').value;
+        
+        if (!username || !password) {
+            alert('Please enter username and password');
+            return;
+        }
+        
+        try {
+            const res = await fetch(`${BASE_URL}/api/admin/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password })
+            });
+            
+            const data = await res.json();
+            if (res.ok) {
+                adminId = data.admin_id;
+                localStorage.setItem('admin', JSON.stringify(data));
+                showDashboard();
+                loadStats();
+                loadPendingDrivers();
+                loadApprovalHistory();
+            } else {
+                alert('❌ ' + data.error);
+            }
+        } catch (err) {
+            alert('Login failed: ' + err.message);
+        }
+    }
+    
+    function showDashboard() {
+        document.getElementById('loginSection').style.display = 'none';
+        document.getElementById('dashboardSection').style.display = 'block';
+    }
+    
+    async function loadStats() {
+        try {
+            const res = await fetch(`${BASE_URL}/api/admin/stats`);
+            const data = await res.json();
+            document.getElementById('totalDrivers').innerText = data.total;
+            document.getElementById('approvedDrivers').innerText = data.approved;
+            document.getElementById('pendingDrivers').innerText = data.pending;
+        } catch (err) {
+            console.error('Stats error:', err);
+        }
+    }
+    
+    async function loadPendingDrivers() {
+        try {
+            const res = await fetch(`${BASE_URL}/api/admin/pending-drivers`);
+            const data = await res.json();
+            const container = document.getElementById('pendingDriversList');
+            
+            if (!data.drivers || data.drivers.length === 0) {
+                container.innerHTML = '<div class="empty-state" style="grid-column: 1/-1;"><h3>✅ All drivers approved!</h3><p>No pending registrations at this time.</p></div>';
+                return;
+            }
+            
+            container.innerHTML = '';
+            data.drivers.forEach(driver => {
+                const card = document.createElement('div');
+                card.className = 'driver-card pending';
+                card.innerHTML = `
+                    <div class="driver-header">
+                        <div class="driver-name">${driver.name}</div>
+                        <span class="status-badge pending">Pending</span>
+                    </div>
+                    <div class="driver-info">
+                        <p><strong>📞 Phone:</strong> ${driver.phone}</p>
+                        <p><strong>🚗 Ambulance:</strong> ${driver.ambulance_type}</p>
+                        <p><strong>📋 Vehicle:</strong> ${driver.ambulance_number}</p>
+                        <p><strong>📝 Documents:</strong> ${driver.doc_count}/4</p>
+                    </div>
+                    <button onclick="viewDriverDetails(${driver.driver_id})" style="width: 100%; padding: 10px; background: #667eea; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; margin-bottom: 10px;">📄 View Documents</button>
+                    <div class="action-buttons">
+                        <button class="btn btn-approve" onclick="approveDriver(${driver.driver_id})">✅ Approve</button>
+                        <button class="btn btn-reject" onclick="openRejectionModal(${driver.driver_id})">❌ Reject</button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        } catch (err) {
+            console.error('Load drivers error:', err);
+        }
+    }
+    
+    async function viewDriverDetails(driverId) {
+        try {
+            const res = await fetch(`${BASE_URL}/api/admin/driver/${driverId}`);
+            const data = await res.json();
+            const driver = data.driver;
+            const documents = data.documents;
+            
+            const docsList = documents.map(doc => `
+                <div class="document-item">
+                    <span class="doc-type">${doc.document_type}</span>
+                    <a class="doc-view" onclick="viewDocument('${doc.file_path}', '${doc.document_type}')">👁️ View</a>
+                </div>
+            `).join('');
+            
+            alert(`
+Driver: ${driver.name}
+Phone: ${driver.phone}
+Type: ${driver.ambulance_type}
+Vehicle: ${driver.ambulance_number}
+
+Documents:
+${documents.length > 0 ? documents.map(d => `- ${d.document_type}`).join('\n') : 'No documents uploaded'}
+            `);
+        } catch (err) {
+            alert('Error loading driver details: ' + err.message);
+        }
+    }
+    
+    function viewDocument(filePath, docType) {
+        document.getElementById('documentTitle').innerText = 'Document: ' + docType;
+        document.getElementById('documentImage').src = `${BASE_URL}/${filePath}`;
+        document.getElementById('documentModal').classList.add('active');
+    }
+    
+    function closeDocumentModal() {
+        document.getElementById('documentModal').classList.remove('active');
+    }
+    
+    async function approveDriver(driverId) {
+        if (!confirm('Approve this driver?')) return;
+        
+        try {
+            const res = await fetch(`${BASE_URL}/api/admin/approve-driver`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ driver_id: driverId, admin_id: adminId })
+            });
+            
+            if (res.ok) {
+                alert('✅ Driver approved!');
+                loadStats();
+                loadPendingDrivers();
+                loadApprovalHistory();
+            } else {
+                alert('❌ Approval failed');
+            }
+        } catch (err) {
+            alert('Error: ' + err.message);
+        }
+    }
+    
+    function openRejectionModal(driverId) {
+        currentRejectDriver = driverId;
+        document.getElementById('rejectionReason').value = '';
+        document.getElementById('rejectionModal').classList.add('active');
+    }
+    
+    function closeRejectionModal() {
+        document.getElementById('rejectionModal').classList.remove('active');
+        currentRejectDriver = null;
+    }
+    
+    async function confirmReject() {
+        if (!currentRejectDriver) return;
+        
+        const reason = document.getElementById('rejectionReason').value || 'No reason provided';
+        
+        try {
+            const res = await fetch(`${BASE_URL}/api/admin/reject-driver`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ driver_id: currentRejectDriver, admin_id: adminId, reason })
+            });
+            
+            if (res.ok) {
+                alert('✅ Driver rejected!');
+                closeRejectionModal();
+                loadStats();
+                loadPendingDrivers();
+                loadApprovalHistory();
+            } else {
+                alert('❌ Rejection failed');
+            }
+        } catch (err) {
+            alert('Error: ' + err.message);
+        }
+    }
+    
+    async function loadApprovalHistory() {
+        try {
+            const res = await fetch(`${BASE_URL}/api/admin/approval-history`);
+            const data = await res.json();
+            const tbody = document.getElementById('historyTableBody');
+            
+            if (!data.history || data.history.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 20px;">No approval history yet</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = data.history.map(h => `
+                <tr>
+                    <td>${h.driver_name || 'Unknown'}</td>
+                    <td>${h.driver_phone || 'N/A'}</td>
+                    <td><span class="action-badge ${h.action.toLowerCase()}">${h.action}</span></td>
+                    <td>${h.admin_name || 'System'}</td>
+                    <td>${new Date(h.created_at).toLocaleDateString()}</td>
+                </tr>
+            `).join('');
+        } catch (err) {
+            console.error('History error:', err);
+        }
+    }
+    
+    function switchTab(tabName) {
+        document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        document.getElementById(tabName).classList.add('active');
+        event.target.classList.add('active');
+    }
+    
+    function logout() {
+        if (confirm('Logout?')) {
+            localStorage.removeItem('admin');
+            adminId = null;
+            document.getElementById('loginSection').style.display = 'block';
+            document.getElementById('dashboardSection').style.display = 'none';
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+        }
+    }
+</script>
+
+</body>
+</html>

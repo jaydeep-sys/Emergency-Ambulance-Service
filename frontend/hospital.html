@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Recommended Hospital</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+<button class="back-btn" onclick="goBack()">←</button>
+
+<div class="container">
+  <h2>Recommended Hospital</h2>
+
+  <div id="hospitalCard" class="card">
+    Loading hospital...
+  </div>
+
+  <button class="btn" onclick="confirmBooking()">
+    CONFIRM EMERGENCY BOOKING
+  </button>
+</div>
+
+<script>
+let selectedHospital = null;
+let userLat = null;
+let userLng = null;
+let userId = localStorage.getItem("userId");
+
+// BACK BUTTON
+function goBack() {
+  window.history.back();
+}
+
+// 📍 GET LOCATION + FETCH HOSPITAL
+navigator.geolocation.getCurrentPosition(async (pos) => {
+  userLat = pos.coords.latitude;
+  userLng = pos.coords.longitude;
+
+  const emergency = localStorage.getItem("emergency");
+
+  const res = await fetch(`/api/hospitals?lat=${userLat}&lng=${userLng}&emergency_type=${emergency}`);
+  const data = await res.json();
+
+  if (!data.hospitals.length) {
+    document.getElementById("hospitalCard").innerHTML = "No hospitals found";
+    return;
+  }
+
+  selectedHospital = data.hospitals[0];
+
+  document.getElementById("hospitalCard").innerHTML = `
+    <b>🏥 ${selectedHospital.name}</b><br>
+    📍 ${selectedHospital.address}<br>
+    🚗 Distance: ${selectedHospital.distance_km} km
+  `;
+});
+
+// 🚑 CONFIRM BOOKING
+async function confirmBooking() {
+  const emergency = localStorage.getItem("emergency");
+
+  const res = await fetch("/api/bookings", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({
+      user_id: userId,
+      hospital_id: selectedHospital.hospital_id,
+      emergency_type: emergency,
+      ambulance_type: "NORMAL",
+      user_lat: userLat,
+      user_lng: userLng,
+      distance_km: selectedHospital.distance_km,
+      rate_per_km: 20
+    })
+  });
+
+  const data = await res.json();
+
+  // 🚑 DRIVER ASSIGN
+  const assignRes = await fetch("/api/assign-driver", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({
+      booking_id: data.booking_id,
+      user_lat: userLat,
+      user_lng: userLng
+    })
+  });
+
+  const driverData = await assignRes.json();
+
+  if (driverData.driver) {
+    // SAVE EVERYTHING
+    localStorage.setItem("driverName", driverData.driver.name);
+    localStorage.setItem("driverPhone", driverData.driver.phone);
+    localStorage.setItem("driverLat", driverData.driver.latitude);
+    localStorage.setItem("driverLng", driverData.driver.longitude);
+
+    localStorage.setItem("bookingId", data.booking_id);
+    localStorage.setItem("hospitalName", selectedHospital.name);
+    localStorage.setItem("distance", selectedHospital.distance_km);
+
+    alert(`🚑 Driver Assigned!\n${driverData.driver.name}`);
+  } else {
+    alert("No drivers available");
+  }
+
+  window.location.href = "tracking.html";
+}
+</script>
+
+</body>
+</html>
